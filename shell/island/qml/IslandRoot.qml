@@ -216,5 +216,27 @@ Window {
     Component.onCompleted: {
         if (backend.demo)
             compact.demoHint = true
+        // CI self-test: visit every page once so all QML gets loaded & validated.
+        if (Qt.application.arguments.indexOf("--self-test") >= 0)
+            selfTestTimer.start()
+    }
+
+    Timer {
+        id: selfTestTimer
+        interval: 250
+        repeat: true
+        property int idx: 0
+        onTriggered: {
+            const pages = ["home", "music", "lyrics", "notifications", "timer",
+                           "reminders", "clipboard", "shelf", "calendar",
+                           "devices", "system", "apps"]
+            if (idx >= pages.length) {
+                stop()
+                root.toExpanded("home")
+                return
+            }
+            root.mode = IslandRoot.Expanded
+            root.activePage = pages[idx++]
+        }
     }
 }

@@ -15,8 +15,10 @@ ScreenManager::ScreenManager(BackendBridge *backend, SettingsStore *settings, bo
     , m_settings(settings)
     , m_demo(demo)
 {
-    connect(qApp, &QGuiApplication::screenAdded, this, [this](QScreen *) { rebuild(); });
-    connect(qApp, &QGuiApplication::screenRemoved, this, [this](QScreen *) { rebuild(); });
+    connect(static_cast<QGuiApplication *>(QGuiApplication::instance()),
+            &QGuiApplication::screenAdded, this, [this](QScreen *) { rebuild(); });
+    connect(static_cast<QGuiApplication *>(QGuiApplication::instance()),
+            &QGuiApplication::screenRemoved, this, [this](QScreen *) { rebuild(); });
     connect(m_settings, &SettingsStore::valuesChanged, this, &ScreenManager::rebuild);
     rebuild();
 }

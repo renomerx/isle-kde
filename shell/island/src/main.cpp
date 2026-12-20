@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     KAboutData about(QStringLiteral("isle-island"), i18n("Isle KDE"),
                      QStringLiteral(ISLE_VERSION), i18n("A notch-style island for KDE Plasma"),
                      KAboutLicense::GPL_V3, i18n("© 2026 RENOMERX / Isle KDE contributors"));
-    about.setOtherTeamName(i18n("Based on Isle by zickrian"));
+    about.setOtherText(i18n("Based on Isle by zickrian"));
     KAboutData::setApplicationData(about);
 #endif
 
