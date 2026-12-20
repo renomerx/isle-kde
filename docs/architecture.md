@@ -52,7 +52,7 @@ isle-kde/
 ├── kwin-script/              # optional KWin script (focus + fullscreen hints)
 ├── data/                     # systemd user unit, D-Bus activation, desktop files, icons
 ├── scripts/                  # install.sh, uninstall.sh, package-deb.sh
-├── packaging/debian/         # .deb packaging for Debian 13+
+├── debian/         # .deb packaging for Debian 13+
 └── .github/workflows/        # CI: build + test + package + dependency audit
 ```
 

@@ -89,7 +89,7 @@ Upstream baseline: `zickrian/isle` v1.8.6 (tree `920330e`). Legend:
 | E10 | Settings app: live preview, presets, module mgmt, diagnostics, reset | 🟡 | `isle-settings` |
 | E11 | Demo mode (simulated events, no integration) | ✅ | `isle-island --demo --self-test` exit code gate |
 | E12 | Startup (systemd user + autostart), XDG dirs | 🟡 | `data/` + `scripts/install.sh` |
-| E13 | `.deb` packaging + user install/uninstall scripts | 🟡 | `packaging/debian`, CI job builds `.deb` |
+| E13 | `.deb` packaging + user install/uninstall scripts | 🟡 | `debian/`, CI job builds `.deb` |
 | E14 | Update check | 📋 | M10 |
 | E15 | Battery charge limit helper | ⛔ | PowerDevil policy varies; documented in troubleshooting |
 

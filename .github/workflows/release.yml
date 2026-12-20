@@ -1,0 +1,101 @@
+# Isle KDE — release pipeline: on every `v*` tag, build the Debian packages
+# on real Debian 13 (Trixie) and publish them as a GitHub Release, so users
+# can download and `apt install` without compiling anything.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)publish, e.g. v0.1.0-alpha"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    name: Build .deb (Debian 13)
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install build toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            debhelper devscripts fakeroot cmake ninja-build g++ \
+            rustc cargo pkg-config \
+            qt6-base-dev qt6-declarative-dev \
+            qml6-module-org-kde-desktop qml6-module-org-kde-kirigami \
+            qml6-module-qtquick-layouts qml6-module-qtquick-controls \
+            qml6-module-qtquick-shapes qml6-module-qtquick-effects \
+            qml6-module-qtqml-workerscript \
+            libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
+            liblayershellqtinterface-dev
+      - uses: actions/checkout@v4
+      - name: Show toolchain versions
+        run: |
+          rustc --version
+          cmake --version | head -1
+          qmake6 --version || true
+      - name: Build packages (includes cargo test)
+        run: ./scripts/package-deb.sh
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          cp dist/*.deb out/
+          sha256sum out/*.deb > out/SHA256SUMS
+          ls -la out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-packages
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build-deb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb-packages
+          path: out
+      - name: Determine tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create release and upload packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          set -e
+          cd out
+          NOTES="Isle KDE ${TAG#v} — prebuilt for Debian 13 (Trixie) KDE on KWin Wayland.
+
+          \`\`\`
+          sudo apt install ./isle-daemon_*.deb ./isle-kde_*.deb
+          systemctl --user enable --now isle-daemon
+          isle-island
+          \`\`\`
+
+          - Notification integration is non-destructive: Plasma's notification daemon is never replaced (passive D-Bus mirror only).
+          - Demo preview (no system integration): \`isle-island --demo\`
+          - \`isled --doctor\` reports per-capability status.
+          - Sources, docs and feature matrix: see repository."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" *.deb SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" *.deb SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Isle KDE ${TAG#v}" \
+              --notes "$NOTES"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY"

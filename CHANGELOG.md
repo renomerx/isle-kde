@@ -35,7 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versioning: [SemVer](ht
   hints (`kwin-script/`), KGlobalAccel page shortcuts, Klipper clipboard
   mirror, portal-based screen-share privacy detection.
 - **M6 — Packaging & CI.** Reproducible CMake + Cargo builds, Debian `.deb`
-  packaging (`packaging/debian`), safe user-level `scripts/install.sh` /
+  packaging (`debian/`), safe user-level `scripts/install.sh` /
   `scripts/uninstall.sh`, systemd user service + D-Bus activation, GitHub
   Actions CI (build + tests + `.deb` artifact + dependency audit).
 
