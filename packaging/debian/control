@@ -1,0 +1,61 @@
+Source: isle-kde
+Section: kde
+Priority: optional
+Maintainer: RENOMERX <packaging@renomerx.example>
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc,
+               cmake,
+               ninja-build,
+               pkg-config,
+               qt6-base-dev,
+               qt6-declarative-dev,
+               qml6-module-org-kde-desktop,
+               qml6-module-org-kde-kirigami,
+               libkf6coreaddons-dev,
+               libkf6i18n-dev,
+               libkf6notifications-dev,
+               liblayershellqtinterface-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/renomerx/isle-kde
+Rules-Requires-Root: no
+
+Package: isle-kde
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         isle-daemon,
+         qml6-module-org-kde-desktop,
+         qml6-module-org-kde-kirigami,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-shapes,
+         qml6-module-qtquick-effects,
+         qml6-module-qtqml-workerscript,
+         plasma-workspace
+Description: notch-style island for KDE Plasma (KWin Wayland)
+ Isle KDE presents an island-style overlay at the top edge of the screen
+ (wlr-layer-shell via layer-shell-qt): clock and activity signs in compact
+ form, hover previews, and an expanded dashboard with music, notifications,
+ pomodoro, reminders, clipboard history, shelf, calendar, devices and
+ system pages.
+ .
+ The integration is non-destructive: Plasma's notification system is only
+ mirrored (D-Bus BecomeMonitor), never replaced or taken over.
+
+Package: isle-daemon
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         policykit-1,
+         libpulse0 | pipewire-pulse,
+         upower,
+         network-manager,
+         bluez,
+         xdg-utils
+Description: Isle KDE background daemon (isled)
+ The isled daemon exposes the io.github.renomerx.isle.Daemon D-Bus API:
+ MPRIS media arbitration with LRCLIB lyrics, pomodoro, todo, calendar,
+ shelf, clipboard (Klipper), reminders, app usage, system monitoring,
+ notification mirroring, volume (pactl) and brightness control.
+ .
+ It never takes over org.freedesktop.Notifications; notifications are
+ observed passively and mirrored with the user's consent.

@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = ["crates/isle-core", "crates/isle-daemon"]
+default-members = ["crates/isle-core", "crates/isle-daemon"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# Debian 13 (Trixie) ships rustc 1.85 — the reference toolchain (audit D12).
+rust-version = "1.85"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/renomerx/isle-kde"
+publish = false
+
+[workspace.dependencies]
+isle-core = { path = "crates/isle-core" }
+anyhow = "1"
+chrono = "0.4"
+dirs = "5"
+env_logger = { version = "0.11", default-features = false }
+futures-lite = "2"
+inotify = "0.11"
+libc = "0.2"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+# minreq (not ureq): avoids the url→idna→icu chain whose current releases
+# require rustc 1.88 — Debian 13 ships 1.85 (audit D12).
+minreq = { version = "2", default-features = false, features = ["https-rustls"] }
+zbus = { version = "=5.13.2", default-features = false, features = ["tokio"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "z"
+
+[profile.release.package."*"]
+opt-level = "z"

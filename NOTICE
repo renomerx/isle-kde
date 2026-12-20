@@ -1,0 +1,45 @@
+Isle KDE — attribution and third-party notices
+==============================================
+
+Isle KDE is a native KDE Plasma port of the **Isle** project.
+
+    Upstream project:  Isle — https://github.com/zickrian/isle
+    Upstream author:   Copyright © 2026 zickrian
+    Upstream license:  GNU General Public License, version 3 or later (GPL-3.0-or-later)
+
+Isle KDE is an independent, derivative re-implementation for the KDE Plasma
+desktop, developed under the RENOMERX identity. It reimplements the documented
+Isle D-Bus API and product behaviour (upstream `docs/dbus-api.md`,
+`docs/product-spec.md`) with code written for Qt 6 / KDE Frameworks 6 / KWin
+Wayland. It is not affiliated with, endorsed by, or distributed by zickrian.
+
+Modifications relative to upstream
+---------------------------------
+The entire Qt 6/QML frontend (`shell/`), the KDE platform adapters
+(`crates/isle-daemon/src/adapters/`, `kwin-script/`), packaging and
+configuration systems are new works. Domain logic in `crates/isle-core`
+re-implements behaviour specified in upstream's documented specs. The D-Bus
+interface namespace is re-rooted to `io.github.renomerx.isle.*` to avoid
+impersonating upstream's bus names. See `docs/upstream-audit.md` for the full
+provenance record and `docs/architecture.md` §1 for per-module status.
+
+Licenses
+--------
+This complete distribution is licensed under the GNU General Public License,
+version 3 or later — see the `LICENSE` file (SPDX: GPL-3.0-or-later).
+
+Upstream's bundled third-party assets (Inter typeface under SIL OFL 1.1; bloub
+avatar expressions © Jérémy Perret, MIT; open-bot-avatar outlines © Dominik
+Scholz, MIT; Hairline Icons, MIT; Lucide icon shapes, ISC) are **not** copied
+into Isle KDE. Isle KDE draws original vector/QML artwork and uses the host
+system's font stack. Their notices are recorded here for historical accuracy
+of the upstream relationship only.
+
+Isle KDE itself bundles no third-party artwork. Qt, KDE Frameworks 6,
+layer-shell-qt and KWin are used as system dependencies under their own
+licenses (LGPL-2.1+/GPL-2.0+ family as applicable).
+
+Trademarks
+----------
+Claude, OpenAI, ChatGPT, Antigravity, Spotify and other names mentioned in
+documentation are trademarks of their respective owners, referenced nominatively.

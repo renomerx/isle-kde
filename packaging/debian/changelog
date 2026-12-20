@@ -1,0 +1,9 @@
+isle-kde (0.1.0-1) UNRELEASED; urgency=medium
+
+  * Initial Debian package: isle-daemon (isled) + isle-kde (isle-island,
+    isle-settings) for KDE Plasma on KWin Wayland.
+  * Non-destructive notification mirroring (D-Bus BecomeMonitor).
+  * Linux features have complete Rust implementations; unsupported
+    capabilities degrade loudly and are documented (docs/feature-matrix.md).
+
+ -- RENOMERX <packaging@renomerx.example>  Sat, 20 Dec 2026 12:00:00 +0000

@@ -1,0 +1,10 @@
+/target
+shell/build/
+dist/
+debian/.debhelper/
+debian/cargo-home/
+debian/files
+debian/isle-kde/
+debian/isle-daemon/
+*.debhelper.log
+*.substvars

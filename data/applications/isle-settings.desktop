@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Isle KDE Settings
+GenericName=Island settings
+Comment=Appearance, modules, alerts and diagnostics for Isle KDE
+Exec=isle-settings
+Icon=isle-kde
+Terminal=false
+Categories=Qt;KDE;Settings;
+Keywords=island;notch;settings;
+StartupNotify=true

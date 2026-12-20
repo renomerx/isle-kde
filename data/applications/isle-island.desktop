@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Isle KDE
+GenericName=Desktop island
+Comment=Notch-style island for KDE Plasma
+Exec=isle-island
+Icon=isle-kde
+Terminal=false
+Categories=Qt;KDE;Utility;
+Keywords=notch;island;widget;dashboard;
+X-KDE-autostart-after=panel
+X-DBUS-StartupType=Unique
+StartupNotify=false

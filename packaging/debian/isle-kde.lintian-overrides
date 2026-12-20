@@ -1,0 +1,3 @@
+# Rust binaries are statically linked against crates; LTO hardening is applied
+# via profile.release in Cargo.toml.
+isle-kde: hardening-no-pie
