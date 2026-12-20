@@ -47,14 +47,16 @@ int main(int argc, char *argv[])
     parser.addOption(selfTestOpt);
     parser.process(app);
 
-    if (qEnvironmentVariable("XDG_SESSION_TYPE") != QLatin1String("wayland")) {
+    const bool demo = parser.isSet(demoOpt) || parser.isSet(selfTestOpt);
+
+    // Real runs require KWin Wayland (wlr-layer-shell). Demo/self-test is a
+    // non-invasive preview and runs on any platform (CI smoke uses Xvfb/xcb).
+    if (!demo && qEnvironmentVariable("XDG_SESSION_TYPE") != QLatin1String("wayland")) {
         qWarning("isle-island: Wayland session required (XDG_SESSION_TYPE=%s). "
                  "On X11 layer-shell surfaces are unavailable (documented limitation).",
                  qgetenv("XDG_SESSION_TYPE").constData());
         return 2;
     }
-
-    const bool demo = parser.isSet(demoOpt) || parser.isSet(selfTestOpt);
 
     SettingsStore settings;
     BackendBridge backend(demo);

@@ -16,7 +16,9 @@ Build-Depends: debhelper-compat (= 13),
                libkf6coreaddons-dev,
                libkf6i18n-dev,
                libkf6notifications-dev,
-               liblayershellqtinterface-dev
+               liblayershellqtinterface-dev,
+               extra-cmake-modules,
+               libxkbcommon-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/renomerx/isle-kde
 Rules-Requires-Root: no

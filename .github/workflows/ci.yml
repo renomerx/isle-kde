@@ -48,6 +48,7 @@ jobs:
             qml6-module-qtqml-workerscript \
             libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
             liblayershellqtinterface-dev \
+            extra-cmake-modules libxkbcommon-dev \
             xvfb dbus-x11
       - uses: actions/checkout@v4
       - name: Configure
@@ -84,7 +85,8 @@ jobs:
             qml6-module-qtquick-shapes qml6-module-qtquick-effects \
             qml6-module-qtqml-workerscript \
             libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
-            liblayershellqtinterface-dev
+            liblayershellqtinterface-dev \
+            extra-cmake-modules libxkbcommon-dev
       - uses: actions/checkout@v4
       - name: Build packages
         run: ./scripts/package-deb.sh

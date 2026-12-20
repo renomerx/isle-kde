@@ -16,10 +16,15 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS
   Core Gui Qml Quick QuickControls2 DBus)
 
 # KDE Frameworks 6 — real integrations: about data, i18n, notification sounds.
-find_package(KF6 QUIET COMPONENTS CoreAddons I18n Notifications)
-if(KF6_FOUND)
+# Debian ships per-framework CMake packages (no umbrella KF6 config).
+find_package(KF6CoreAddons QUIET)
+find_package(KF6I18n QUIET)
+find_package(KF6Notifications QUIET)
+if(KF6CoreAddons_FOUND AND KF6I18n_FOUND AND KF6Notifications_FOUND)
+  set(KF6_FOUND TRUE)
   add_compile_definitions(HAVE_KF6=1)
 else()
+  set(KF6_FOUND FALSE)
   message(STATUS "KF6 not found — building without i18n/sound support (degraded, documented)")
 endif()
 

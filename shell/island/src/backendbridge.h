@@ -132,7 +132,6 @@ signals:
 private slots:
     void onPropertiesChanged(const QString &iface, const QVariantMap &changed,
                              const QStringList &invalidated);
-    void onDndState(const QString &state);
     void onIncoming(const QString &json);
     void onClosed(qulonglong id, const QString &reason);
     void onReminderDue(qulonglong id, const QString &text);
@@ -143,6 +142,7 @@ private slots:
                             const QString &newOwner);
 
     // Internal JSON setters (used by getProp).
+    void setDndJson(const QString &json);
     void setNowPlayingJson(const QString &json);
     void setLyricsJson(const QString &json);
     void setPlayersJson(const QString &json);

@@ -102,7 +102,6 @@ Window {
                         leaveTimer.restart()
                     }
                 }
-                acceptedButtons: Qt.AllButtons
             }
             TapHandler {
                 onTapped: root.toExpanded(root.pendingPage)

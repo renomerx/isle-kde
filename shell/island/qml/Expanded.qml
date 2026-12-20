@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import "theme"
-import "components"
+import "components" as Cmp
 
 Item {
     id: expanded
@@ -25,7 +25,7 @@ Item {
             Layout.fillHeight: true
             spacing: 8
 
-            TabBar {
+            Cmp.TabBar {
                 id: tabs
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -36,7 +36,7 @@ Item {
             RowLayout {
                 spacing: 6
                 // DND toggle
-                CapsuleButton {
+                Cmp.CapsuleButton {
                     iconName: backend.notificationsDnd ? "notifications-disabled" : "notifications"
                     onClicked: {
                         const d = !backend.notificationsDnd
@@ -45,7 +45,7 @@ Item {
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Do not disturb")
                 }
-                CapsuleButton {
+                Cmp.CapsuleButton {
                     iconName: "window-close"
                     onClicked: expanded.requestClose()
                     ToolTip.visible: hovered
@@ -83,7 +83,7 @@ Item {
                     font.bold: true
                     Layout.fillWidth: true
                 }
-                CapsuleButton {
+                Cmp.CapsuleButton {
                     visible: expanded.currentPage === "music"
                     text: expanded.lyricsVisible ? qsTr("Hide lyrics") : qsTr("Show lyrics")
                     onClicked: {
@@ -108,8 +108,12 @@ Item {
                 Loader {
                     id: pageLoader
                     anchors.fill: parent
-                    source: "pages/" + expanded.currentPage.charAt(0).toUpperCase()
-                            + expanded.currentPage.slice(1) + ".qml"
+                    source: {
+                        if (expanded.currentPage === "music" && expanded.lyricsVisible)
+                            return "pages/Lyrics.qml"
+                        return "pages/" + expanded.currentPage.charAt(0).toUpperCase()
+                               + expanded.currentPage.slice(1) + ".qml"
+                    }
                     onLoaded: {
                         if (Motion.reduced)
                             return

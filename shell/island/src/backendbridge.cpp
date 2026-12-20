@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QtDBus/qdbusextratypes.h> // QDBusVariant
 
 namespace {
 const QString kService = QStringLiteral("io.github.renomerx.isle.Daemon");
@@ -57,8 +58,6 @@ void BackendBridge::ensureConnected()
     bus.connect(kService, kPath, QStringLiteral("org.freedesktop.DBus.Properties"),
                 QStringLiteral("PropertiesChanged"), this,
                 SLOT(onPropertiesChanged(QString, QVariantMap, QStringList)));
-    bus.connect(kService, kPath, kRoot + QStringLiteral("Notify1"),
-                QStringLiteral("DndState"), this, SLOT(onDndState(QString)));
 
     // Interface-specific signals.
     bus.connect(kService, kPath, kRoot + QStringLiteral("Notify1"),
@@ -107,7 +106,14 @@ void BackendBridge::onPropertiesChanged(const QString &iface, const QVariantMap 
     for (auto it = changed.begin(); it != changed.end(); ++it) {
         const QString json = it.value().toString();
         const QString name = iface + QLatin1Char('.') + it.key();
-        if (name == kRoot + QStringLiteral("Media1.NowPlaying"))
+        if (name == kRoot + QStringLiteral("Notify1.DndState")) {
+            // zbus sends the JSON bool as text ("true"/"false") here.
+            const bool on = json == QLatin1String("true") || it.value().toBool();
+            if (on != m_notificationsDnd) {
+                m_notificationsDnd = on;
+                emit notificationsDndChanged();
+            }
+        } else if (name == kRoot + QStringLiteral("Media1.NowPlaying"))
             setIfChanged(m_nowPlaying, json, &BackendBridge::nowPlayingChanged);
         else if (name == kRoot + QStringLiteral("Media1.Lyrics"))
             setIfChanged(m_lyrics, json, &BackendBridge::lyricsChanged);
@@ -136,9 +142,9 @@ void BackendBridge::onPropertiesChanged(const QString &iface, const QVariantMap 
     }
 }
 
-void BackendBridge::onDndState(const QString &state)
+void BackendBridge::setDndJson(const QString &json)
 {
-    const bool on = state == QLatin1String("on");
+    const bool on = json == QLatin1String("true") || json == QLatin1String("on");
     if (on != m_notificationsDnd) {
         m_notificationsDnd = on;
         emit notificationsDndChanged();
@@ -245,6 +251,7 @@ void BackendBridge::refreshAll()
     getProp(QStringLiteral("Reminders1"), QStringLiteral("Items"), &BackendBridge::setRemindersJson);
     getProp(QStringLiteral("System1"), QStringLiteral("State"), &BackendBridge::setSystemJson);
     getProp(QStringLiteral("Notify1"), QStringLiteral("Items"), &BackendBridge::setNotificationsJson);
+    getProp(QStringLiteral("Notify1"), QStringLiteral("DndState"), &BackendBridge::setDndJson);
     getProp(QStringLiteral("Volume1"), QStringLiteral("State"), &BackendBridge::setVolumeJson);
     getProp(QStringLiteral("Brightness1"), QStringLiteral("State"), &BackendBridge::setBrightnessJson);
 }

@@ -1,6 +1,6 @@
 add_executable(isle-settings
   src/main.cpp
-  src/settingsstore.cpp
+  ../island/src/settingsstore.cpp
 )
 
 target_include_directories(isle-settings PRIVATE src ../island/src)
