@@ -80,7 +80,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            debhelper devscripts fakeroot cmake ninja-build g++ \
+            build-essential debhelper devscripts fakeroot cmake ninja-build g++ \
             rustc cargo pkg-config \
             qt6-base-dev qt6-declarative-dev \
             qml6-module-org-kde-desktop qml6-module-org-kde-kirigami \
