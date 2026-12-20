@@ -1,0 +1,95 @@
+# Isle KDE CI — real Debian 13 (Trixie): Rust 1.85 + Qt 6.8 + KF6 + layer-shell-qt.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    name: Rust (build + tests, Debian 13 toolchain)
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            rustc cargo pkg-config libdbus-1-dev ca-certificates curl
+      - uses: actions/checkout@v4
+      - name: Show versions
+        run: |
+          rustc --version   # Debian 13 ships 1.85.x — the MSRV
+          cargo --version
+      - name: Build
+        run: cargo build --workspace
+      - name: Test
+        run: cargo test --workspace
+      - name: isled smoke
+        run: |
+          ./target/debug/isled --version
+          ./target/debug/isled --doctor
+
+  shell:
+    name: Qt 6 / KF6 frontend (Debian 13)
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install Qt 6.8 + KF6 + layer-shell-qt
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ pkg-config \
+            qt6-base-dev qt6-declarative-dev \
+            qml6-module-org-kde-desktop qml6-module-org-kde-kirigami \
+            qml6-module-qtquick-layouts qml6-module-qtquick-controls \
+            qml6-module-qtquick-shapes qml6-module-qtquick-effects \
+            qml6-module-qtqml-workerscript \
+            libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
+            liblayershellqtinterface-dev \
+            xvfb dbus-x11
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S shell -B shell/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build shell/build
+      - name: Self-test (headless demo, Xvfb + offscreen fallback)
+        run: |
+          # Layer-shell needs a Wayland compositor; on CI the self-test runs
+          # as a plain offscreen smoke of the QML load path when layer-shell
+          # is unavailable. Exit codes: 0 pass, 2 = no Wayland (expected here).
+          xvfb-run -a shell/build/island/isle-island --self-test || \
+            [ $? -eq 2 ]
+      - name: Settings app smoke
+        run: |
+          timeout 8 xvfb-run -a shell/build/settings/isle-settings & sleep 4
+          kill %1 || true
+
+  deb:
+    name: Debian package build
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    needs: [rust, shell]
+    steps:
+      - name: Install packaging toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            debhelper devscripts fakeroot cmake ninja-build g++ \
+            rustc cargo pkg-config \
+            qt6-base-dev qt6-declarative-dev \
+            qml6-module-org-kde-desktop qml6-module-org-kde-kirigami \
+            qml6-module-qtquick-layouts qml6-module-qtquick-controls \
+            qml6-module-qtquick-shapes qml6-module-qtquick-effects \
+            qml6-module-qtqml-workerscript \
+            libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
+            liblayershellqtinterface-dev
+      - uses: actions/checkout@v4
+      - name: Build packages
+        run: ./scripts/package-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-packages
+          path: dist/*.deb
+          if-no-files-found: warn
