@@ -83,11 +83,13 @@ void IslandWindow::applyShellProperties()
     ls->setLayer(LayerShellQt::Window::LayerTop);
     ls->setExclusiveZone(0); // never steal panel space (coexistence invariant)
     ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-    ls->setScreen(m_screen);
+    // Screen: layer-shell-qt 6.3 defaults to ScreenFromQWindow (we already call
+    // QWindow::setScreen); the explicit setScreen() API only exists in 6.6+.
 
     // Notch: joined to the top edge, full width with side anchors; pill floats.
     const int margin = shape == QStringLiteral("pill") ? 8 : 0;
-    ls->setAnchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft
+    ls->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop)
+                   | LayerShellQt::Window::AnchorLeft
                    | LayerShellQt::Window::AnchorRight);
     ls->setMargins(QMargins(margin, marginTop + margin + hang, margin, 0));
 }
