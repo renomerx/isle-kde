@@ -48,24 +48,27 @@ jobs:
             qml6-module-qtqml-workerscript \
             libkf6coreaddons-dev libkf6i18n-dev libkf6notifications-dev \
             liblayershellqtinterface-dev \
-            extra-cmake-modules libxkbcommon-dev \
-            xvfb dbus-x11
+            extra-cmake-modules libxkbcommon-dev
       - uses: actions/checkout@v4
       - name: Configure
         run: cmake -S shell -B shell/build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build shell/build
-      - name: Self-test (headless demo, Xvfb + offscreen fallback)
+      - name: Self-test (headless demo — loads every QML page)
+        run: shell/build/island/isle-island --self-test -platform offscreen
+      - name: Settings app smoke (must stay alive 4 s with QML loaded)
         run: |
-          # Layer-shell needs a Wayland compositor; on CI the self-test runs
-          # as a plain offscreen smoke of the QML load path when layer-shell
-          # is unavailable. Exit codes: 0 pass, 2 = no Wayland (expected here).
-          xvfb-run -a shell/build/island/isle-island --self-test || \
-            [ $? -eq 2 ]
-      - name: Settings app smoke
-        run: |
-          timeout 8 xvfb-run -a shell/build/settings/isle-settings & sleep 4
-          kill %1 || true
+          timeout 8 shell/build/settings/isle-settings -platform offscreen > settings-smoke.log 2>&1 &
+          SPID=$!
+          sleep 4
+          if kill -0 $SPID 2>/dev/null; then
+            echo "isle-settings alive — OK"
+            kill $SPID 2>/dev/null || true
+          else
+            echo "isle-settings exited early:"
+            cat settings-smoke.log
+            exit 1
+          fi
 
   deb:
     name: Debian package build
