@@ -33,8 +33,8 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
          qml6-module-qtquick-controls,
          qml6-module-qtquick-shapes,
          qml6-module-qtquick-effects,
-         qml6-module-qtqml-workerscript,
-         plasma-workspace
+         qml6-module-qtqml-workerscript
+Recommends: plasma-workspace, wl-clipboard
 Description: notch-style island for KDE Plasma (KWin Wayland)
  Isle KDE presents an island-style overlay at the top edge of the screen
  (wlr-layer-shell via layer-shell-qt): clock and activity signs in compact
@@ -47,13 +47,13 @@ Description: notch-style island for KDE Plasma (KWin Wayland)
 
 Package: isle-daemon
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends},
-         policykit-1,
-         libpulse0 | pipewire-pulse,
-         upower,
-         network-manager,
-         bluez,
-         xdg-utils
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: upower,
+            network-manager,
+            bluez,
+            pulseaudio-utils,
+            xdg-utils
+Suggests: wl-clipboard
 Description: Isle KDE background daemon (isled)
  The isled daemon exposes the io.github.renomerx.isle.Daemon D-Bus API:
  MPRIS media arbitration with LRCLIB lyrics, pomodoro, todo, calendar,
@@ -62,3 +62,6 @@ Description: Isle KDE background daemon (isled)
  .
  It never takes over org.freedesktop.Notifications; notifications are
  observed passively and mirrored with the user's consent.
+ .
+ All system services are optional capabilities: missing components
+ degrade loudly (see isled --doctor and docs/feature-matrix.md).

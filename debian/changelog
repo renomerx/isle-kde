@@ -1,3 +1,13 @@
+isle-kde (0.1.0-2) UNRELEASED; urgency=medium
+
+  * Fix installability on Debian 13: drop policykit-1 (does not exist in
+    Trixie and isled never uses polkit), move capability-dependent services
+    (upower, NetworkManager, BlueZ, pulseaudio-utils/pactl, xdg-utils,
+    plasma-workspace, wl-clipboard) to Recommends — the daemon degrades
+    loudly per docs/feature-matrix.md.
+
+ -- RENOMERX <packaging@renomerx.example>  Sat, 20 Dec 2026 18:30:00 +0000
+
 isle-kde (0.1.0-1) UNRELEASED; urgency=medium
 
   * Initial Debian package: isle-daemon (isled) + isle-kde (isle-island,
