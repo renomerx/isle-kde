@@ -28,6 +28,7 @@ override_dh_auto_install:
 		debian/isle-kde/usr/share/applications/isle-settings.desktop
 	install -Dm644 data/icons/hicolor/scalable/apps/isle-kde.svg \
 		debian/isle-kde/usr/share/icons/hicolor/scalable/apps/isle-kde.svg
+	mkdir -p debian/isle-kde/usr/share/isle-kde
 	cp -r shell/island/qml debian/isle-kde/usr/share/isle-kde/qml
 	cp -r shell/settings/qml debian/isle-kde/usr/share/isle-kde/settings-qml
 	install -Dm644 LICENSE debian/isle-kde/usr/share/doc/isle-kde/copyright
