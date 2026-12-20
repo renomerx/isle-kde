@@ -27,6 +27,7 @@ int main(int argc, char *argv[])
         qputenv("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop");
 
 #ifdef HAVE_KF6
+    KLocalizedString::setApplicationDomain("isle-kde");
     KAboutData about(QStringLiteral("isle-island"), i18n("Isle KDE"),
                      QStringLiteral(ISLE_VERSION), i18n("A notch-style island for KDE Plasma"),
                      KAboutLicense::GPL_V3, i18n("© 2026 RENOMERX / Isle KDE contributors"));

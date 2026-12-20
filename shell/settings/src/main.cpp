@@ -24,6 +24,7 @@ int main(int argc, char *argv[])
         qputenv("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop");
 
 #ifdef HAVE_KF6
+    KLocalizedString::setApplicationDomain("isle-kde");
     KAboutData about(QStringLiteral("isle-settings"), i18n("Isle KDE Settings"),
                      QStringLiteral(ISLE_VERSION),
                      i18n("Appearance, modules, alerts and diagnostics"),

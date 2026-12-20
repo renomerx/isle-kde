@@ -5,9 +5,8 @@ import "../theme"
 
 Rectangle {
     id: panel
-    property real radius: Metrics.radiusPanel
     color: Colors.glassBg
-    radius: panel.radius
+    radius: Metrics.radiusPanel
     border.color: Colors.stroke
     border.width: 1
 
