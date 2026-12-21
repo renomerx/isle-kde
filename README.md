@@ -24,6 +24,19 @@ KDE Plasma 6.3+, Qt 6.8+**.
   the island & its motion
 ```
 
+## Quick install (Debian 13 Trixie · KWin Wayland)
+
+Grab the `.deb` packages from the [latest release](https://github.com/renomerx/isle-kde/releases/latest) — no compiler needed:
+
+```bash
+sudo apt install ./isle-daemon_*.deb ./isle-kde_*.deb
+systemctl --user enable --now isle-daemon
+isle-island            # add --demo for a safe preview with simulated events
+```
+
+Every capability is optional and degrades loudly — run `isled --doctor` for the
+per-capability status. Build-from-source instructions are in `docs/install.md`.
+
 ## Why Isle KDE
 
 - **Native, not a plasmoid.** A standalone layer-shell surface: coexists with

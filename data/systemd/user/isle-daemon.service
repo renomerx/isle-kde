@@ -10,11 +10,11 @@ BusName=io.github.renomerx.isle.Daemon
 ExecStart=/usr/bin/isled
 Restart=on-failure
 RestartSec=2
-# The daemon only observes: no extra capabilities needed.
+# Sandboxing note: ProtectHome/ReadWritePaths are deliberately NOT used —
+# ReadWritePaths on ~/.config/isle-kde would fail before the daemon can
+# create it (systemd mounts the namespace before ExecStart). The daemon is
+# a user-session process running with normal user privileges only.
 NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=%h/.config/isle-kde %h/.local/share/isle-kde %h/.local/share/klipper
 PrivateTmp=yes
 
 [Install]
