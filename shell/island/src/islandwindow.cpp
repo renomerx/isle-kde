@@ -2,10 +2,12 @@
 #include "islandwindow.h"
 
 #include "backendbridge.h"
+#include "iconprovider.h"
 #include "settingsstore.h"
 
 #include <LayerShellQt/Window>
 #include <QDir>
+#include <QFile>
 #include <QQmlContext>
 #include <QStandardPaths>
 #include <QTimer>
@@ -25,19 +27,19 @@ IslandWindow::IslandWindow(QScreen *screen, BackendBridge *backend, SettingsStor
     , m_demo(demo)
 {
     m_engine = new QQmlApplicationEngine(this);
+    m_engine->addImageProvider(QStringLiteral("icon"), new IconProvider());
     m_engine->rootContext()->setContextProperty(QStringLiteral("backend"), m_backend);
     m_engine->rootContext()->setContextProperty(QStringLiteral("settingsStore"), m_settings);
 
-    const QString qmlDir = QStringLiteral(ISLE_QML_DIR);
-    m_engine->load(QUrl::fromLocalFile(qmlDir + QStringLiteral("/IslandRoot.qml")));
-    if (m_engine->rootObjects().isEmpty()) {
-        // Installed layout fallback: <prefix>/share/isle-kde/qml
-        const QString fallback =
-            QStandardPaths::locate(QStandardPaths::GenericDataLocation,
-                                   QStringLiteral("isle-kde/qml/IslandRoot.qml"));
-        if (!fallback.isEmpty())
-            m_engine->load(QUrl::fromLocalFile(fallback));
+    // Dev tree first; installed layout as fallback. Check before loading so a
+    // missing dev path doesn't print scary engine errors.
+    QString qml = QStringLiteral(ISLE_QML_DIR) + QStringLiteral("/IslandRoot.qml");
+    if (!QFile::exists(qml)) {
+        qml = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                     QStringLiteral("isle-kde/qml/IslandRoot.qml"));
     }
+    if (!qml.isEmpty())
+        m_engine->load(QUrl::fromLocalFile(qml));
     if (m_engine->rootObjects().isEmpty()) {
         qFatal("isle-island: failed to load IslandRoot.qml");
         return;
@@ -86,12 +88,14 @@ void IslandWindow::applyShellProperties()
     // Screen: layer-shell-qt 6.3 defaults to ScreenFromQWindow (we already call
     // QWindow::setScreen); the explicit setScreen() API only exists in 6.6+.
 
-    // Notch: joined to the top edge, full width with side anchors; pill floats.
-    const int margin = shape == QStringLiteral("pill") ? 8 : 0;
-    ls->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop)
-                   | LayerShellQt::Window::AnchorLeft
-                   | LayerShellQt::Window::AnchorRight);
-    ls->setMargins(QMargins(margin, marginTop + margin + hang, margin, 0));
+    // Notch: anchored TOP only — wlr-layer-shell centers the surface
+    // horizontally when neither left nor right is anchored, so the bar sits
+    // top-center exactly like upstream Isle and grows downward as the
+    // presentation changes (Compact → Peek → Expanded). Full-width anchoring
+    // would stretch the invisible surface across the screen and eat clicks.
+    const int pillOffset = shape == QStringLiteral("pill") ? 8 : 0;
+    ls->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop));
+    ls->setMargins(QMargins(0, marginTop + pillOffset + hang, 0, 0));
 }
 
 void IslandWindow::attachBlurBehind()

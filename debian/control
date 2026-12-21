@@ -27,6 +27,8 @@ Package: isle-kde
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
          isle-daemon,
+         layer-shell-qt,
+         liblayershellqtinterface6,
          qml6-module-org-kde-desktop,
          qml6-module-org-kde-kirigami,
          qml6-module-qtquick-layouts,

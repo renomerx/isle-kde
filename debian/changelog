@@ -1,3 +1,19 @@
+isle-kde (0.1.0-3) UNRELEASED; urgency=medium
+
+  * Make the island actually behave like the Isle:
+    - Select the layershell Wayland shell integration (QT_WAYLAND_SHELL_
+      INTEGRATION) before app start — without it the window is an ordinary
+      xdg-shell surface floating mid-screen
+    - Depend on layer-shell-qt (the QPA plugin package; was missing) and
+      liblayershellqtinterface6 explicitly
+    - Anchor the surface TOP-only so wlr-layer-shell top-centers the notch
+      (full-width anchoring stretched an invisible click-eating strip)
+    - Register a QIcon::fromTheme image provider for image://icon/ (plain
+      Qt apps have none — icons were error-spamming and missing)
+    - Quiet QML path resolution (dev tree vs installed layout)
+
+ -- RENOMERX <packaging@renomerx.example>  Sat, 20 Dec 2026 19:00:00 +0000
+
 isle-kde (0.1.0-2) UNRELEASED; urgency=medium
 
   * Fix installability on Debian 13: drop policykit-1 (does not exist in

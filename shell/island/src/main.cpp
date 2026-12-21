@@ -17,6 +17,14 @@
 
 int main(int argc, char *argv[])
 {
+    // layer-shell-qt is a Qt Wayland shell-integration plugin; it must be
+    // selected BEFORE the QPA creates any surface, otherwise the window ends
+    // up as an ordinary xdg-shell window floating mid-screen.
+    const bool waylandSession =
+        qEnvironmentVariable("XDG_SESSION_TYPE") == QLatin1String("wayland");
+    if (waylandSession)
+        qputenv("QT_WAYLAND_SHELL_INTEGRATION", "layershell");
+
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("isle-island"));
     QGuiApplication::setApplicationVersion(QStringLiteral(ISLE_VERSION));
@@ -52,7 +60,7 @@ int main(int argc, char *argv[])
 
     // Real runs require KWin Wayland (wlr-layer-shell). Demo/self-test is a
     // non-invasive preview and runs on any platform (CI smoke uses Xvfb/xcb).
-    if (!demo && qEnvironmentVariable("XDG_SESSION_TYPE") != QLatin1String("wayland")) {
+    if (!demo && !waylandSession) {
         qWarning("isle-island: Wayland session required (XDG_SESSION_TYPE=%s). "
                  "On X11 layer-shell surfaces are unavailable (documented limitation).",
                  qgetenv("XDG_SESSION_TYPE").constData());
