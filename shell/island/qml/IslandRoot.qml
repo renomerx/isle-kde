@@ -124,6 +124,7 @@ Window {
                 radius: Metrics.radiusPanel
             }
             Expanded {
+                id: expandedView
                 anchors.fill: parent
                 currentPage: root.activePage
                 lyricsVisible: root.lyricsVisible
@@ -235,10 +236,10 @@ Window {
             if (idx > 0) {
                 const prev = pages[idx - 1]
                 // Loader.Ready === 1
-                if (expanded.pageStatus !== 1) {
+                if (expandedView.pageStatus !== 1) {
                     failed.push(prev)
                     console.error("SELF-TEST FAIL: page '" + prev
-                                  + "' did not load (status " + expanded.pageStatus + ")")
+                                  + "' did not load (status " + expandedView.pageStatus + ")")
                 }
             }
             if (idx >= pages.length) {

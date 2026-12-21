@@ -14,21 +14,18 @@ Item {
     property var queue: []
 
     function show(kind, title, body, value) {
-        queue = queue.concat([{ kind: kind, title: title, body: body, value: value,
+        queue = (queue || []).concat([{ kind: kind, title: title, body: body, value: value,
                                at: Date.now() }])
         while (queue.length > 3)
             queue = queue.slice(1)
-        bannerRepeater.model = queue.length
         timer.restart()
     }
     Timer {
         id: timer
         interval: settingsStore.value("alerts.duration_ms") || 4000
         onTriggered: {
-            if (queue.length > 0) {
+            if (queue && queue.length > 0)
                 queue = queue.slice(1)
-                bannerRepeater.model = queue.length
-            }
         }
     }
 
@@ -39,12 +36,11 @@ Item {
 
         Repeater {
             id: bannerRepeater
-            model: 0
+            model: layer.queue || []
             delegate: Rectangle {
-                required property int index
+                required property var modelData
                 width: Math.min(layer.width - 24, 380)
-                height: visible ? bodyCol.implicitHeight + 20 : 0
-                visible: index < layer.queue.length
+                height: bodyCol.implicitHeight + 20
                 radius: 14
                 color: Colors.panelBg
                 border.color: Colors.strokeStrong
@@ -63,10 +59,10 @@ Item {
                         Layout.preferredWidth: 28
                         Layout.preferredHeight: 28
                         source: "image://icon/"
-                                + (layer.queue[index].kind === "reminder" ? "alarm-symbolic"
-                                   : layer.queue[index].kind === "volume" ? "audio-volume-high"
-                                   : layer.queue[index].kind === "brightness" ? "display-brightness"
-                                   : layer.queue[index].kind === "timer" ? "clock"
+                                + (modelData.kind === "reminder" ? "alarm-symbolic"
+                                   : modelData.kind === "volume" ? "audio-volume-high"
+                                   : modelData.kind === "brightness" ? "display-brightness"
+                                   : modelData.kind === "timer" ? "clock"
                                    : "dialog-information")
                         sourceSize.width: 28; sourceSize.height: 28
                     }
@@ -75,7 +71,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 2
                         Text {
-                            text: layer.queue[index].title
+                            text: modelData.title
                             color: Colors.fg
                             font.pixelSize: 13
                             font.bold: true
@@ -83,8 +79,8 @@ Item {
                             Layout.fillWidth: true
                         }
                         Text {
-                            visible: layer.queue[index].body !== ""
-                            text: layer.queue[index].body
+                            visible: modelData.body !== ""
+                            text: modelData.body
                             color: Colors.fgDim
                             font.pixelSize: 12
                             wrapMode: Text.WordWrap
@@ -94,14 +90,14 @@ Item {
                         }
                         // volume/brightness HUD bar
                         Rectangle {
-                            visible: layer.queue[index].kind === "volume"
-                                     || layer.queue[index].kind === "brightness"
+                            visible: modelData.kind === "volume"
+                                     || modelData.kind === "brightness"
                             Layout.fillWidth: true
                             height: 5
                             radius: 2
                             color: Qt.rgba(1, 1, 1, 0.14)
                             Rectangle {
-                                width: parent.width * (parseInt(layer.queue[index].value || "0") / 100)
+                                width: parent.width * (parseInt(modelData.value || "0") / 100)
                                 height: parent.height
                                 radius: 2
                                 color: Colors.accent
@@ -112,9 +108,9 @@ Item {
                         }
                     }
                     Text {
-                        visible: layer.queue[index].kind === "volume"
-                                 || layer.queue[index].kind === "brightness"
-                        text: layer.queue[index].value + "%"
+                        visible: modelData.kind === "volume"
+                                 || modelData.kind === "brightness"
+                        text: modelData.value + "%"
                         color: Colors.fgDim
                         font.pixelSize: 12
                     }

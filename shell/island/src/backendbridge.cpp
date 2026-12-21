@@ -427,11 +427,15 @@ void BackendBridge::brightnessSetPercent(int percent)
 void BackendBridge::requestUsage(const QString &range)
 {
     if (m_demo) {
+        // Demo payload mirrors the daemon's AppUsage1.Items shape exactly
+        // (apps = array of {app_id, name, ms, share}; days = date->ms map).
         emit usageReady(QStringLiteral(
-            "{\"range\":\"today\",\"total_ms\":14520000,\"apps\":{"
-            "\"org.kde.dolphin\":{\"ms\":5220000,\"focus_ms\":3600000},"
-            "\"firefox\":{\"ms\":6300000,\"focus_ms\":5400000},"
-            "\"konsole\":{\"ms\":3000000,\"focus_ms\":1800000}}}"));
+            "{\"range\":\"today\",\"total_ms\":14520000,"
+            "\"days\":{\"2026-12-20\":14520000},"
+            "\"apps\":["
+            "{\"app_id\":\"firefox\",\"name\":\"Firefox\",\"ms\":6300000,\"share\":0.4337},"
+            "{\"app_id\":\"org.kde.dolphin\",\"name\":\"Dolphin\",\"ms\":5220000,\"share\":0.3595},"
+            "{\"app_id\":\"konsole\",\"name\":\"Konsole\",\"ms\":3000000,\"share\":0.2068}]}"));
         return;
     }
     QDBusMessage msg = QDBusMessage::createMethodCall(
