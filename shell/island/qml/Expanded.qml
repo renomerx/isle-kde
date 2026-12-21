@@ -10,6 +10,8 @@ Item {
     id: expanded
     property string currentPage: "home"
     property bool lyricsVisible: false
+    // Self-test reads this to verify pages actually load (Loader.Ready = 1).
+    readonly property int pageStatus: pageLoader.status
     signal requestPage(string page)
     signal requestClose()
     signal lyricsToggled(bool on)

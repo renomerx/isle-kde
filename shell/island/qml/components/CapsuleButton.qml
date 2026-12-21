@@ -27,7 +27,7 @@ Button {
         anchors.centerIn: parent
         Image {
             visible: control.iconName !== ""
-            source: "image://icon/" + control.iconName
+            source: control.iconName !== "" ? "image://icon/" + control.iconName : ""
             sourceSize.width: Metrics.pageIcon
             sourceSize.height: Metrics.pageIcon
             anchors.verticalCenter: parent.verticalCenter

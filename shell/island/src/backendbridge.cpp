@@ -453,6 +453,11 @@ void BackendBridge::usageClear()
     call(QStringLiteral("AppUsage1"), QStringLiteral("Clear"));
 }
 
+void BackendBridge::selfTestExit(int code)
+{
+    QCoreApplication::exit(code);
+}
+
 void BackendBridge::requestSamples()
 {
     if (m_demo) {

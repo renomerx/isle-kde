@@ -223,16 +223,33 @@ Window {
 
     Timer {
         id: selfTestTimer
-        interval: 250
+        interval: 300
         repeat: true
         property int idx: 0
+        property var pages: ["home", "music", "lyrics", "notifications", "timer",
+                            "reminders", "clipboard", "shelf", "calendar",
+                            "devices", "system", "apps"]
+        property var failed: []
         onTriggered: {
-            const pages = ["home", "music", "lyrics", "notifications", "timer",
-                           "reminders", "clipboard", "shelf", "calendar",
-                           "devices", "system", "apps"]
+            // Verify the page set on the PREVIOUS tick really loaded.
+            if (idx > 0) {
+                const prev = pages[idx - 1]
+                // Loader.Ready === 1
+                if (expanded.pageStatus !== 1) {
+                    failed.push(prev)
+                    console.error("SELF-TEST FAIL: page '" + prev
+                                  + "' did not load (status " + expanded.pageStatus + ")")
+                }
+            }
             if (idx >= pages.length) {
                 stop()
-                root.toExpanded("home")
+                if (failed.length > 0) {
+                    console.error("SELF-TEST FAIL: broken pages: " + failed.join(", "))
+                    backend.selfTestExit(1)
+                } else {
+                    console.log("SELF-TEST PASS: all " + pages.length + " pages loaded")
+                    backend.selfTestExit(0)
+                }
                 return
             }
             root.mode = IslandRoot.Expanded

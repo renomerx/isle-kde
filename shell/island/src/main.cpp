@@ -5,7 +5,9 @@
 #include "settingsstore.h"
 
 #include <QCommandLineParser>
+#include <QFile>
 #include <QGuiApplication>
+#include <QLibraryInfo>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QTimer>
@@ -19,13 +21,31 @@ int main(int argc, char *argv[])
 {
     // layer-shell-qt is a Qt Wayland shell-integration plugin; it must be
     // selected BEFORE the QPA creates any surface, otherwise the window ends
-    // up as an ordinary xdg-shell window floating mid-screen.
+    // up as an ordinary xdg-shell window floating mid-screen. The plugin key
+    // is "layer-shell" (layer-shell-qt src/layer-shell.json).
     const bool waylandSession =
         qEnvironmentVariable("XDG_SESSION_TYPE") == QLatin1String("wayland");
-    if (waylandSession)
-        qputenv("QT_WAYLAND_SHELL_INTEGRATION", "layershell");
+    if (waylandSession) {
+        const QString plugin = QLibraryInfo::path(QLibraryInfo::PluginsPath)
+            + QStringLiteral("/wayland-shell-integration/liblayer-shell.so");
+        if (QFile::exists(plugin)) {
+            qputenv("QT_WAYLAND_SHELL_INTEGRATION", "layer-shell");
+        } else {
+            // Missing plugin makes Qt's whole Wayland platform fail and fall
+            // back to X11 — worse than a documented degraded window.
+            qWarning("isle-island: layer-shell Qt plugin missing (%s) — running "
+                     "as a regular window. Install package 'layer-shell-qt' for "
+                     "the notch.", qPrintable(plugin));
+        }
+    }
 
     QGuiApplication app(argc, argv);
+
+    if (waylandSession && QGuiApplication::platformName() != QLatin1String("wayland")) {
+        qWarning("isle-island: platform is '%s' instead of wayland — the notch "
+                 "requires a KWin Wayland session.",
+                 qPrintable(QGuiApplication::platformName()));
+    }
     QGuiApplication::setApplicationName(QStringLiteral("isle-island"));
     QGuiApplication::setApplicationVersion(QStringLiteral(ISLE_VERSION));
     QGuiApplication::setOrganizationName(QStringLiteral("RENOMERX"));
@@ -72,8 +92,9 @@ int main(int argc, char *argv[])
     ScreenManager screens(&backend, &settings, demo);
 
     if (parser.isSet(selfTestOpt)) {
-        // CI smoke: demo drives the UI for 3 seconds, then exit cleanly.
-        QTimer::singleShot(3000, &app, &QCoreApplication::quit);
+        // The QML self-test driver exits by itself with 0/1 (all pages must
+        // load); this watchdog only catches a hang.
+        QTimer::singleShot(30000, &app, []() { QCoreApplication::exit(1); });
     }
 
     return app.exec();

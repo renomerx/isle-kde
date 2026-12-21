@@ -105,6 +105,7 @@ public:
     Q_INVOKABLE void requestSamples();          // System page (on demand only)
     Q_INVOKABLE void requestUsage(const QString &range); // today|week|month
     Q_INVOKABLE void usageClear();
+    Q_INVOKABLE void selfTestExit(int code);    // CI self-test: quit with status
     Q_INVOKABLE void refreshAll();
 
 signals:

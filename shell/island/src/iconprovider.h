@@ -23,9 +23,13 @@ public:
         const int w = requestedSize.width() > 0 ? requestedSize.width() : 64;
         const int h = requestedSize.height() > 0 ? requestedSize.height() : 64;
         QIcon icon = QIcon::fromTheme(id);
-        if (icon.isNull())
-            return QImage(); // silent empty — never error-spam the console
-        const QImage img = icon.pixmap(w, h).toImage();
+        QImage img = icon.isNull() ? QImage() : icon.pixmap(w, h).toImage();
+        if (img.isNull()) {
+            // 1×1 transparent instead of a null image — a null return makes
+            // QML Image log "Failed to get image from provider" forever.
+            img = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
+            img.fill(Qt::transparent);
+        }
         if (size)
             *size = img.size();
         return img;

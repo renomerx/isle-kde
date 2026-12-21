@@ -17,7 +17,7 @@ Item {
             strokeWidth: ring.thickness
             strokeColor: ring.track
             fillColor: "transparent"
-            capShape: ShapePath.RoundCap
+            capStyle: ShapePath.RoundCap
             PathAngleArc {
                 centerX: ring.width / 2; centerY: ring.height / 2
                 radiusX: Math.min(ring.width, ring.height) / 2 - ring.thickness
@@ -29,7 +29,7 @@ Item {
             strokeWidth: ring.thickness
             strokeColor: ring.fg
             fillColor: "transparent"
-            capShape: ShapePath.RoundCap
+            capStyle: ShapePath.RoundCap
             PathAngleArc {
                 centerX: ring.width / 2; centerY: ring.height / 2
                 radiusX: Math.min(ring.width, ring.height) / 2 - ring.thickness
